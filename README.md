@@ -21,7 +21,40 @@
 
 也可以在仓库的 **Releases** 页面直接下载。
 
+### 模拟器调试
+
+本机已配好 Android 模拟器（WHPX 硬件加速，实测冷启动约 3 分钟）：
+
+| 项 | 值 |
+|---|---|
+| AVD 名称 | `hello`（Pixel 7 / Android 16 / API 36，x86_64） |
+| AVD 位置 | `E:\developtools\android-avd`（`ANDROID_AVD_HOME`） |
+| 模拟器 | `E:\developtools\android-sdk\emulator\emulator.exe` |
+| adb | `E:\developtools\android-sdk\platform-tools\adb.exe` |
+
+一键调试脚本：
+
+```powershell
+.\debug-android.ps1          # 编译 + 启动模拟器 + 安装 + 打开
+.\debug-android.ps1 -NoBuild # 跳过编译
+.\debug-android.ps1 -Log     # 打开后持续看 logcat
+```
+
+手动操作：
+
+```powershell
+$adb = "E:\developtools\android-sdk\platform-tools\adb.exe"
+& $adb devices
+& $adb -s emulator-5554 install -r android\dist\com.guo2239102.helloworld-Signed.apk
+& $adb -s emulator-5554 shell monkey -p com.guo2239102.helloworld -c android.intent.category.LAUNCHER 1
+& $adb -s emulator-5554 logcat -s monodroid:V mono-rt:V DOTNET:V AndroidRuntime:E
+```
+
+> 注意：环境里可能同时存在其他 adb 设备（例如 `192.168.83.217:5555`），
+> 命令要显式带 `-s emulator-5554`，否则 adb 会报 `more than one device`。
+
 ### 自己打包
+
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\build-apk.ps1
