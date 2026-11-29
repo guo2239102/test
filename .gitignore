@@ -21,3 +21,11 @@ dist*/
 # 生成的可执行文件
 *.exe
 *.pdb
+*.apk
+*.aab
+
+# Android 构建产物与签名密钥（本地保存，不进仓库）
+android/bin/
+android/obj/
+android/keys/
+*.keystore

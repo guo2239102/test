@@ -1,44 +1,82 @@
 # test
 
-我的第一个 GitHub 项目，也是第一个 Windows 桌面程序。
+我的第一个 GitHub 项目，包含两个平台的 Hello World：
 
-## 效果
+| 平台 | 源码 | 产物 |
+|---|---|---|
+| Windows | `Program.cs`（WinForms） | `HelloWorld.exe` |
+| Android | `android/`（.NET for Android） | `HelloWorld.apk` |
 
-双击 `HelloWorld.exe`，会弹出一个窗口，中间大字显示 **Hello, World!**；
-点「关闭」按钮、按 `Esc` 或 `Enter` 即可退出。
+两边都是同一个界面：深色背景、大字 **Hello, World!**、副标题「我的第一个 exe · 项目 test」、
+一个「关闭」按钮（点一下退出）。
 
-## 目录结构
+## 安卓版
 
+- 包名 `com.guo2239102.helloworld`，版本 1.0
+- minSdk 21（Android 5.0+），targetSdk 36
+- 架构：`arm64-v8a`（真机）+ `x86_64`（模拟器），APK 约 7 MB
+- 用 RSA 2048 证书签名，可直接侧载安装
+
+安装方式：把 `HelloWorld.apk` 传到手机（微信/网盘/USB 均可），点开允许「安装未知来源应用」。
+
+也可以在仓库的 **Releases** 页面直接下载。
+
+### 自己打包
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\build-apk.ps1
 ```
-test/
-├── HelloWorld.csproj   # 项目配置（.NET 10 / WinForms）
-├── Program.cs          # 全部程序代码
-├── .gitignore
-└── README.md
-```
 
-## 自己编译
+产物在 `android\dist\com.guo2239102.helloworld-Signed.apk`。
 
-需要 [.NET 10 SDK](https://dotnet.microsoft.com/download)。
+## Windows 版
+
+双击 `HelloWorld.exe` 即弹出窗口；点「关闭」、按 `Esc` 或 `Enter` 退出。
+
+### 自己编译
 
 ```powershell
 dotnet publish -c Release
 ```
 
-产物路径：
+产物：`bin\Release\net10.0-windows\win-x64\publish\HelloWorld.exe`（自包含单文件，约 47 MB，
+拷到别的 Windows 电脑也能直接运行）。
+
+## 目录结构
 
 ```
-bin\Release\net10.0-windows\win-x64\publish\HelloWorld.exe
+test/
+├── HelloWorld.csproj          # Windows 版工程
+├── Program.cs                 # Windows 版代码
+├── build-apk.ps1              # 安卓一键打包脚本
+├── android/
+│   ├── HelloWorld.Android.csproj
+│   ├── MainActivity.cs        # 安卓版代码（纯代码写界面）
+│   ├── Properties/AndroidManifest.xml
+│   ├── Resources/mipmap-*/    # 启动器图标
+│   └── keys/hello.keystore    # 签名密钥（已 gitignore）
+├── .gitignore
+└── README.md
 ```
 
-这是一个**自包含单文件 exe**（约 47 MB），把 .NET 运行时一起打进去了，
-所以拷到别的 Windows 电脑上也能直接双击运行，不需要另外装 .NET。
+## 本机开发环境
 
-## 代码在做什么
+工具链都装在 E 盘（C 盘空间紧张）：
 
-- `Program.Main` 启动消息循环
-- `MainForm` 画界面：一个 `TableLayoutPanel` 分四行（标题 / 副标题 / 间隔 / 按钮）
-- 窗口用 `AutoSize` 由内容撑开，高 DPI 缩放下也不会截断文字
-- `DwmSetWindowAttribute` 把标题栏调成暗色（老系统不支持会自动忽略）
-- 界面全部用代码写，没有设计器文件，方便读
+| 工具 | 路径 | 环境变量 |
+|---|---|---|
+| .NET SDK 10.0.404 | `E:\developtools\dotnet` | `DOTNET_ROOT` |
+| JDK 17 | `E:\developtools\jdk-17` | `JAVA_HOME` |
+| Android SDK | `E:\developtools\android-sdk` | `ANDROID_HOME` / `ANDROID_SDK_ROOT` |
 
+## 安卓签名
+
+`android/keys/hello.keystore`（PKCS12，别名 `helloworld`，密码 `helloworld123`）不提交到仓库。
+丢了也不要紧，重新生成即可 —— 但手机上已装的应用必须先卸载才能覆盖安装。
+
+```powershell
+keytool -genkeypair -v -keystore android\keys\hello.keystore -alias helloworld `
+  -keyalg RSA -keysize 2048 -validity 10000 -storetype PKCS12 `
+  -storepass helloworld123 -keypass helloworld123 `
+  -dname "CN=Hello World, OU=test, O=test, L=Beijing, ST=Beijing, C=CN"
+```

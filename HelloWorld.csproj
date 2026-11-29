@@ -22,4 +22,11 @@
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
   </PropertyGroup>
 
+  <!-- 安卓工程在 android\ 子目录，别让 Windows 项目把它一起编译进来 -->
+  <ItemGroup>
+    <Compile Remove="android\**" />
+    <EmbeddedResource Remove="android\**" />
+    <None Remove="android\**" />
+  </ItemGroup>
+
 </Project>
