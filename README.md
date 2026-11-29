@@ -68,6 +68,23 @@ test/
 | .NET SDK 10.0.404 | `E:\developtools\dotnet` | `DOTNET_ROOT` |
 | JDK 17 | `E:\developtools\jdk-17` | `JAVA_HOME` |
 | Android SDK | `E:\developtools\android-sdk` | `ANDROID_HOME` / `ANDROID_SDK_ROOT` |
+| NuGet 包缓存 | `E:\developtools\nuget-packages` | `NUGET_PACKAGES` |
+| NuGet HTTP 缓存 | `E:\developtools\nuget-http-cache` | `NUGET_HTTP_CACHE_PATH` |
+
+.NET SDK 是**免安装（file-based）布局**：没有 MSI / 注册表记录，`PATH` 和 `DOTNET_ROOT` 都指向
+`E:\developtools\dotnet`。因此**不要**用 `winget upgrade/uninstall` 管理它，升级方式：
+
+```powershell
+# 升级 .NET SDK（会自动覆盖到 E 盘，保留 workload 记录）
+Invoke-WebRequest https://dot.net/v1/dotnet-install.ps1 -OutFile dotnet-install.ps1
+.\dotnet-install.ps1 -Channel 10.0 -InstallDir E:\developtools\dotnet
+dotnet workload install android   # 升级后重新补齐 workload
+
+# 升级 Android SDK
+E:\developtools\android-sdk\cmdline-tools\latest\bin\sdkmanager.bat `
+  --sdk_root=E:\developtools\android-sdk --package_file=packages.txt
+```
+
 
 ## 安卓签名
 
