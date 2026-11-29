@@ -11,3 +11,13 @@ Thumbs.db
 
 # Node
 node_modules/
+
+# .NET
+bin/
+obj/
+dist*/
+*.user
+
+# 生成的可执行文件
+*.exe
+*.pdb
